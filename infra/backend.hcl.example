@@ -1,0 +1,3 @@
+bucket = "mibici-pipeline-tfstate-<TU_ACCOUNT_ID>"
+key    = "mibici-pipeline/terraform.tfstate"
+region = "us-east-1"
