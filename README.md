@@ -2,31 +2,13 @@
 
 Serverless event-driven pipeline on AWS that ingests **live data from Guadalajara's MiBici bike-share stations every minute**, processes it through an SQS FIFO queue and Lambda, stores current state and history in DynamoDB, serves it through an API to a live map, and alerts when stations stay empty.
 
-**Live dashboard:** `<add your CloudFront URL here>`
+**Live dashboard:** `https://d2sh8oou5gazzx.cloudfront.net`
 
 ![Dashboard screenshot](docs/dashboard.png)
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    GBFS[(MiBici GBFS feed<br/>station_status)]
-    EB1[EventBridge<br/>every 1 min] --> P[Lambda<br/>producer]
-    GBFS --> P
-    P <--> S3[(S3<br/>last snapshot)]
-    P -->|only changed stations| K[[SQS FIFO queue<br/>group = station_id]]
-    K --> C[Lambda<br/>consumer]
-    C --> ST[(DynamoDB<br/>station state)]
-    C --> H[(DynamoDB<br/>history · TTL 7 days)]
-    K -. after 3 failed tries .-> DLQ[SQS FIFO DLQ]
-    EB2[EventBridge<br/>every 5 min] --> A[Lambda<br/>alerts]
-    ST --> A --> SNS[SNS email]
-    ST --> API[Lambda API]
-    H --> API
-    APIGW[API Gateway<br/>HTTP API] --> API
-    CF[CloudFront + S3<br/>dashboard] --> APIGW
-    CW[CloudWatch metrics<br/>and alarms] --> SNS
-```
+![Architecture of the MiBici real-time pipeline on AWS](docs/arch.png)
 
 | Step | What happens |
 |---|---|
